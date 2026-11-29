@@ -1,0 +1,119 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>豊洲マップ（車・赤ちゃん）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F4F2EE;--paper:#fff;--ink:#1D2328;--ink2:#4C565E;--mute:#87909A;--line:#DDD8CF;--hi:#FFF6DA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}}
+:root[data-theme="dark"]{--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line);background:var(--paper)}
+h1{font-size:19px;margin:0;line-height:1.35}
+.sub{font-size:13px;color:var(--ink2);margin:2px 0 0}
+.engine{font-size:11.5px;color:var(--mute)}
+main{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:300px}
+aside{width:380px;max-width:42vw;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--paper);min-height:0}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tools input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer;user-select:none}
+.cats input{margin:0}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+#list{overflow-y:auto;flex:1}
+.item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.5}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--hi)}
+.item b{font-size:14px}
+.item .meta{color:var(--ink2)}
+.item .km{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.iw{font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;line-height:1.55;max-width:300px;color:#1D2328}
+.iw b{font-size:15px}
+.iw .tag{display:inline-block;color:#fff;border-radius:999px;padding:0 8px;font-size:11.5px;margin:2px 0 4px}
+.iw .row{margin:1px 0}.iw .lab{color:#6b7680}
+.iw .links{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.iw a,.iw button.sv{color:#1a5fb4;font:inherit;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:760px){main{flex-direction:column}#map{flex:none;height:58vh}aside{width:auto;max-width:none;border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<header><h1>豊洲マップ（車・赤ちゃん）</h1><p class="sub">🚩1〜8がおすすめコース（ららぽーとに停めて、市場まで行って海沿いで戻る・徒歩 直線約3km）／営業時間は Googleマップ（2026/11/30 取得）・直線距離</p><div class="engine" id="engine"></div></header>
+<main><div id="map"></div>
+<aside><div class="tools"><input type="search" id="q" placeholder="名前・メモで絞り込み"><div class="cats" id="cats"></div></div><div id="list"></div></aside></main>
+<script>
+const CFG={"title": "豊洲マップ（車・赤ちゃん）", "subtitle": "🚩1〜8がおすすめコース（ららぽーとに停めて、市場まで行って海沿いで戻る・徒歩 直線約3km）／営業時間は Googleマップ（2026/11/30 取得）・直線距離", "home": {"name": "豊洲駅", "lat": 35.6549, "lon": 139.7958, "match": "手入力"}, "rings_km": [0.5, 1, 2], "categories": {"course": {"label": "🚩おすすめコース", "color": "#EA580C", "shape": "circle", "icon": "🚩", "size": 26}, "car": {"label": "カーシェア・駐車場", "color": "#1F6FD1", "shape": "square", "icon": "P", "size": 24}, "park": {"label": "公園", "color": "#1E8A5A", "shape": "circle", "icon": "🌳", "size": 22}, "sweet": {"label": "洋菓子・パン（妻）", "color": "#D9467A", "shape": "circle", "icon": "🍰", "size": 22}, "wagashi": {"label": "和菓子（夫）", "color": "#8B5A2B", "shape": "circle", "icon": "🍡", "size": 22}, "lunch": {"label": "ランチ", "color": "#D08A12", "shape": "circle", "icon": "🍴", "size": 22}, "cafe": {"label": "カフェ", "color": "#7A4FC9", "shape": "circle", "icon": "☕", "size": 22}, "closed": {"label": "11/30（月）は定休", "color": "#8A939B", "shape": "diamond", "icon": "", "size": 16}}, "fields": [["mon", "11/30（月）"], ["memo", "メモ"]], "points": [{"name": "🚩1 アーバンドック ららぽーと豊洲（駐車場）", "addr": "東京都江東区豊洲2-4-9", "cat": "course", "url": "https://mitsui-shopping-park.com/lalaport/toyosu/", "mon": "10:00〜21:00（店舗）", "memo": "10:40ごろ着。駐車：最初の60分無料、以降30分ごと（400円とも300円とも出ていて未確認）。買い物で割引。授乳室・おむつ替えあり。雨ならここで過ごす", "lat": 35.65493, "lon": 139.79233, "gmap": "https://maps.google.com/?cid=13985270341479742729", "match": "手入力", "km": 0.31}, {"name": "🚩2 ブルーボトルコーヒー 豊洲パーク", "addr": "東京都江東区豊洲2-3-6", "cat": "course", "url": "https://maps.google.com/?q=ブルーボトルコーヒー+豊洲パーク", "mon": "8:00〜19:00", "memo": "豊洲公園の中。Google 4.6（766件）。コーヒーを買って芝生へ。犬OK（Googleの表示）", "lat": 35.65364, "lon": 139.793313, "gmap": "https://maps.google.com/?cid=2845917648962742904", "match": "手入力", "km": 0.26}, {"name": "🚩3 豊洲公園（芝生広場）", "addr": "東京都江東区豊洲2-3-6", "cat": "course", "url": "https://www.city.koto.lg.jp/470705/kasenkouen/toyosugururipark.html", "mon": "24時間", "memo": "芝生が広い。ららぽーとの隣で屋内に逃げやすい。Google 4.3", "lat": 35.653378, "lon": 139.793127, "gmap": "https://maps.google.com/?cid=13373964645503373571", "match": "手入力", "km": 0.29}, {"name": "🚩4 豊洲六丁目第二公園", "addr": "東京都江東区豊洲6-2-1", "cat": "course", "url": "https://maps.google.com/?q=豊洲六丁目第二公園", "mon": "24時間", "memo": "市場へ向かう途中の通り道", "lat": 35.650463, "lon": 139.792703, "gmap": "https://maps.google.com/?cid=18095598410017731482", "match": "手入力", "km": 0.57}, {"name": "🚩5 甘味処 茂助（豊洲市場 管理施設棟3F）", "addr": "東京都江東区豊洲6-6-1", "cat": "course", "url": "https://maps.google.com/?q=甘味処+茂助+豊洲市場", "mon": "5:00〜14:30（11/30は市場の営業日）", "memo": "夫用：茂助だんごをテイクアウト。Google 4.1（190件）。決済手段は未確認（現金を用意）", "lat": 35.644099, "lon": 139.784008, "gmap": "https://maps.google.com/?cid=1856190775954277848", "match": "手入力", "km": 1.61}, {"name": "🚩6 豊洲 千客万来", "addr": "東京都江東区豊洲6-5-1", "cat": "course", "url": "https://www.toyosu-senkyakubanrai.jp/", "mon": "飲食 10:00〜22:00（3階は〜20:00）", "memo": "ランチ。子連れなら 豊洲まるり鮨（3F、10:00〜20:00、Google 3.9・子連れ可）か フードコート的な2Fの店。市場棟の有名寿司店は行列・子連れ不可が多い。屋上の足湯庭園から海が見える", "lat": 35.645727, "lon": 139.783638, "gmap": "https://maps.google.com/?cid=13148075327762808875", "match": "手入力", "km": 1.5}, {"name": "🚩7 豊洲ぐるり公園（海沿い）", "addr": "東京都江東区豊洲6-1", "cat": "course", "url": "https://www.city.koto.lg.jp/470705/kasenkouen/toyosugururipark.html", "mon": "24時間", "memo": "食後の散歩。レインボーブリッジ・晴海が見える海沿いを北へ。一周はつながっていないので、市場の西側から北へ戻る。風が強く寒いので防寒を", "lat": 35.640775, "lon": 139.777692, "gmap": "https://maps.google.com/?cid=16481356091305740921", "match": "手入力", "km": 2.27}, {"name": "🚩8 春海橋公園", "addr": "東京都江東区豊洲2-3", "cat": "course", "url": "https://maps.google.com/?q=春海橋公園", "mon": "24時間", "memo": "旧晴海線の鉄橋跡を使った細長い公園。ここからららぽーとへ戻る（13:20ごろ出発）", "lat": 35.653477, "lon": 139.792089, "gmap": "https://maps.google.com/?cid=3617174339785323781", "match": "手入力", "km": 0.37}, {"name": "豊洲 千客万来 駐車場", "addr": "東京都江東区豊洲6-5-1", "cat": "car", "url": "https://www.toyosu-senkyakubanrai.jp/", "mon": "（未確認）", "memo": "日帰り 7時間 1,200円（観光サイトの記載・未確認）。市場とぐるり公園だけ回るならここに停める手も", "lat": 35.6452, "lon": 139.7846, "gmap": "https://maps.google.com/?cid=26118077047594293", "match": "手入力", "km": 1.48}, {"name": "リベルベ 豊洲店", "addr": "東京都江東区豊洲3-2-20", "cat": "sweet", "url": "https://maps.google.com/?q=リベルベ+豊洲店", "mon": "8:00〜20:00", "memo": "パン。Google 4.2（90件）。ららぽーとから北へ約500m", "lat": 35.657109, "lon": 139.796233, "gmap": "https://maps.google.com/?cid=503837797237639936", "match": "手入力", "km": 0.25}, {"name": "フルーツピークス セイルパーク店", "addr": "東京都江東区豊洲2-1-9", "cat": "sweet", "url": "https://maps.google.com/?q=フルーツピークス+豊洲", "mon": "10:00〜21:00", "memo": "フルーツタルト。Google 4.0（102件）。チェーン（宇都宮の果物店系）", "lat": 35.65655, "lon": 139.793901, "gmap": "https://maps.google.com/?cid=3475043748564893131", "match": "手入力", "km": 0.25}, {"name": "ブーランジェベーグ 豊洲店", "addr": "東京都江東区豊洲3-4-8", "cat": "sweet", "url": "https://maps.google.com/?q=ブーランジェベーグ+豊洲店", "mon": "10:00〜20:00", "memo": "ベーグル。Google 3.7", "lat": 35.657035, "lon": 139.798028, "gmap": "https://maps.google.com/?cid=2540794742408427409", "match": "手入力", "km": 0.31}, {"name": "GODIVA Bakery ゴディパン ららぽーと豊洲店", "addr": "東京都江東区豊洲2-4-9", "cat": "sweet", "url": "https://maps.google.com/?q=ゴディパン+ららぽーと豊洲", "mon": "10:00〜21:00", "memo": "帰り際にお土産に。チェーン", "lat": 35.654957, "lon": 139.792288, "gmap": "https://maps.google.com/?cid=18120526002791114625", "match": "手入力", "km": 0.32}, {"name": "DDSK サイゴン キッチン", "addr": "東京都江東区豊洲3-2-3", "cat": "lunch", "url": "https://maps.google.com/?q=DDSK+サイゴンキッチン+豊洲", "mon": "11:00〜15:00", "memo": "ベトナム料理。Google 3.9（262件）。子連れ可・犬可（Googleの表示）。ららぽーと案ならここ", "lat": 35.657824, "lon": 139.79403, "gmap": "https://maps.google.com/?cid=9083842714630296852", "match": "手入力", "km": 0.36}, {"name": "アジアンダイニング ダリマ 豊洲店", "addr": "東京都江東区豊洲3-2-24", "cat": "lunch", "url": "https://maps.google.com/?q=ダリマ+豊洲", "mon": "11:00〜15:00", "memo": "インド・ネパールカレー。Google 4.0（99件）。子連れ可", "lat": 35.657562, "lon": 139.795086, "gmap": "https://maps.google.com/?cid=3078613539304636963", "match": "手入力", "km": 0.3}, {"name": "ブッチャー・リパブリック 豊洲", "addr": "東京都江東区豊洲2-4-9", "cat": "lunch", "url": "https://maps.google.com/?q=ブッチャーリパブリック+豊洲", "mon": "11:00〜23:00", "memo": "アメリカンなBBQ・ソーセージ。Google 4.1（568件）。ららぽーと内", "lat": 35.655254, "lon": 139.792629, "gmap": "https://maps.google.com/?cid=13221100704902231246", "match": "手入力", "km": 0.29}, {"name": "WE ARE THE FARM 豊洲", "addr": "東京都江東区豊洲2-2-1", "cat": "lunch", "url": "https://maps.google.com/?q=WE+ARE+THE+FARM+豊洲", "mon": "11:00〜15:00", "memo": "野菜中心。Google 4.3（569件）。ららぽーと豊洲3の1F", "lat": 35.654712, "lon": 139.794539, "gmap": "https://maps.google.com/?cid=10547301561685357164", "match": "手入力", "km": 0.12}, {"name": "R.O.STAR 本店", "addr": "東京都江東区豊洲3-2-20", "cat": "cafe", "url": "https://maps.google.com/?q=R.O.STAR+豊洲", "mon": "7:00〜20:00", "memo": "ロースタリーカフェ。Google 4.2（812件）。子連れ可", "lat": 35.656423, "lon": 139.795388, "gmap": "https://maps.google.com/?cid=6568562117891658966", "match": "手入力", "km": 0.17}, {"name": "na/cafe", "addr": "東京都江東区豊洲5-1-6", "cat": "cafe", "url": "https://maps.google.com/?q=na/cafe+豊洲", "mon": "10:00〜18:00", "memo": "Google 3.9（188件）。子連れ可", "lat": 35.650919, "lon": 139.793282, "gmap": "https://maps.google.com/?cid=14274441139938444317", "match": "手入力", "km": 0.5}, {"name": "エクラデジュール ららぽーと豊洲", "addr": "東京都江東区豊洲2-2-1", "cat": "closed", "url": "https://maps.google.com/?q=エクラデジュール+ららぽーと豊洲", "mon": "月曜定休", "memo": "ケーキ Google 4.2。今日は休み", "lat": 35.654623, "lon": 139.795071, "gmap": "https://maps.google.com/?cid=8202210146664738765", "match": "手入力", "km": 0.07}, {"name": "ペルエメル", "addr": "東京都江東区豊洲5-5-1", "cat": "closed", "url": "https://maps.google.com/?q=ペルエメル+豊洲", "mon": "月曜定休", "memo": "豊洲駅直結のパン屋。今日は休み", "lat": 35.653914, "lon": 139.796316, "gmap": "https://maps.google.com/?cid=10845833160822591463", "match": "手入力", "km": 0.12}, {"name": "食堂101", "addr": "東京都江東区豊洲2-1-9", "cat": "closed", "url": "https://maps.google.com/?q=食堂101+豊洲", "mon": "月曜定休", "memo": "定食 Google 4.1。今日は休み", "lat": 35.65655, "lon": 139.793901, "gmap": "https://maps.google.com/?cid=3545912886797565301", "match": "手入力", "km": 0.25}]}, KEY="";
+const CATS=CFG.categories, ORDER=Object.keys(CATS), F=CFG.fields||[], HOME=CFG.home, PTS=CFG.points;
+const show=Object.fromEntries(ORDER.map(c=>[c,true]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gmaps=p=>'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;
+const gsv=p=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lon;
+function card(p,inMap){const c=CATS[p.cat]||{label:p.cat,color:'#888'};
+  let h='<div class="iw"><b>'+esc(p.name)+'</b><br><span class="tag" style="background:'+c.color+'">'+esc(c.label)+'</span>';
+  F.forEach(([k,l])=>{if(p[k])h+='<div class="row"><span class="lab">'+esc(l)+'：</span>'+esc(p[k])+'</div>';});
+  if(p.note)h+='<div class="row">'+esc(p.note)+'</div>';
+  h+='<div class="row lab">'+esc(p.addr||'')+(p.km!=null?'　'+esc(HOME.name)+'から直線'+p.km+'km':'')+'</div><div class="links">';
+  if(p.url)h+='<a href="'+esc(p.url)+'" target="_blank" rel="noopener">詳細ページ</a>';
+  h+='<a href="'+gmaps(p)+'" target="_blank" rel="noopener">Googleマップで開く</a>';
+  h+=inMap?'<button class="sv" data-sv="'+p._i+'">ストリートビュー</button>':'<a href="'+gsv(p)+'" target="_blank" rel="noopener">ストリートビュー</a>';
+  return h+'</div></div>';}
+// ---- サイドバー ----
+const list=document.getElementById('list'), q=document.getElementById('q');
+PTS.forEach((p,i)=>p._i=i);
+const sorted=PTS.slice().sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||(a.km??0)-(b.km??0));
+let api=null, cur=null;
+function renderList(){list.innerHTML='';const s=q.value.trim();
+  sorted.forEach(p=>{if(!show[p.cat])return;const txt=[p.name,p.note,...F.map(([k])=>p[k])].join(' ');if(s&&!txt.includes(s))return;
+    const d=document.createElement('div');d.className='item'+(cur===p._i?' on':'');d.id='it'+p._i;
+    d.innerHTML='<span class="km">'+(p.km!=null?p.km+'km':'')+'</span><span class="sw" style="background:'+(CATS[p.cat]||{}).color+'"></span> <b>'+esc(p.name)+'</b><div class="meta">'+F.slice(0,2).map(([k])=>esc(p[k]||'')).filter(Boolean).join('｜')+'</div>';
+    d.onclick=()=>{select(p._i,true);};list.appendChild(d);});}
+function select(i,fromList){cur=i;document.querySelectorAll('.item.on').forEach(e=>e.classList.remove('on'));
+  const it=document.getElementById('it'+i);if(it){it.classList.add('on');if(!fromList)it.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  api&&api.open(i,fromList);}
+const cw=document.getElementById('cats');
+ORDER.forEach(c=>{const n=PTS.filter(p=>p.cat===c).length;if(!n)return;const l=document.createElement('label');
+  l.innerHTML='<input type="checkbox" checked><span class="sw" style="background:'+CATS[c].color+'"></span>'+esc(CATS[c].label)+'（'+n+'）';
+  l.querySelector('input').onchange=e=>{show[c]=e.target.checked;renderList();api&&api.filter();};cw.appendChild(l);});
+q.oninput=renderList;renderList();
+// ---- Google Maps ----
+function initGoogle(){const g=google.maps;
+  const map=new g.Map(document.getElementById('map'),{center:{lat:HOME.lat,lng:HOME.lon},zoom:11,mapTypeControl:true,
+    mapTypeControlOptions:{mapTypeIds:['roadmap','satellite','hybrid','terrain']},streetViewControl:true,fullscreenControl:true,gestureHandling:'greedy'});
+  const iw=new g.InfoWindow(), b=new g.LatLngBounds(), sv=map.getStreetView(), svs=new g.StreetViewService();
+  new g.Marker({map,position:{lat:HOME.lat,lng:HOME.lon},title:HOME.name,zIndex:999,
+    icon:{path:'M0,-10 L2.9,-3.1 L10,-3.1 L4.3,1.3 L6.5,8.4 L0,4.2 L-6.5,8.4 L-4.3,1.3 L-10,-3.1 L-2.9,-3.1 Z',fillColor:'#111',fillOpacity:1,strokeColor:'#fff',strokeWeight:1.5,scale:1.3}});
+  (CFG.rings_km||[]).forEach(km=>new g.Circle({map,center:{lat:HOME.lat,lng:HOME.lon},radius:km*1000,strokeColor:'#666',strokeOpacity:.5,strokeWeight:1,fillOpacity:0,clickable:false}));
+  b.extend({lat:HOME.lat,lng:HOME.lon});
+  const mk=PTS.map(p=>{const m=new g.Marker({map,position:{lat:p.lat,lng:p.lon},title:p.name,
+      icon:{path:g.SymbolPath.CIRCLE,scale:8,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});
+    m.addListener('click',()=>select(p._i,false));b.extend(m.getPosition());return m;});
+  map.fitBounds(b,40);
+  g.event.addListener(iw,'domready',()=>{const bt=document.querySelector('button.sv');if(!bt)return;bt.onclick=()=>{const p=PTS[+bt.dataset.sv];
+    svs.getPanorama({location:{lat:p.lat,lng:p.lon},radius:200},(d,st)=>{if(st==='OK'){sv.setPosition(d.location.latLng);sv.setPov({heading:0,pitch:0});sv.setVisible(true);}else alert_('この地点の近く200m以内にストリートビューがありません');});};});
+  api={open(i,pan){const p=PTS[i];iw.setContent(card(p,true));iw.open({map,anchor:mk[i]});if(pan){map.panTo(mk[i].getPosition());if(map.getZoom()<14)map.setZoom(15);}},
+       filter(){mk.forEach((m,i)=>m.setVisible(!!show[PTS[i].cat]));}};
+  document.getElementById('engine').textContent='地図：Google Maps（左上で地図/航空写真を切替、人型アイコンや「ストリートビュー」でストリートビュー）';}
+function alert_(m){document.getElementById('engine').textContent=m;}
+// ---- Leaflet + 国土地理院タイル（フォールバック） ----
+function initLeaflet(reason){document.getElementById('map').innerHTML='';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{
+    const L=window.L, map=L.map('map');
+    const std=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'}).addTo(map);
+    const pale=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'国土地理院'});
+    const photo=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:'国土地理院'});
+    L.control.layers({'標準地図':std,'淡色地図':pale,'航空写真':photo}).addTo(map);
+    L.marker([HOME.lat,HOME.lon],{title:HOME.name,icon:L.divIcon({html:'★',className:'',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);
+    (CFG.rings_km||[]).forEach(km=>L.circle([HOME.lat,HOME.lon],{radius:km*1000,color:'#666',weight:1,fill:false,dashArray:'4 4',interactive:false}).addTo(map));
+    const mk=PTS.map(p=>L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1})
+      .bindPopup(card(p,false),{maxWidth:320}).on('click',()=>select(p._i,false)).addTo(map));
+    map.fitBounds(L.latLngBounds([[HOME.lat,HOME.lon],...PTS.map(p=>[p.lat,p.lon])]),{padding:[30,30]});
+    api={open(i,pan){mk[i].openPopup();if(pan)map.setView(mk[i].getLatLng(),Math.max(map.getZoom(),15));},
+         filter(){mk.forEach((m,i)=>show[PTS[i].cat]?m.addTo(map):m.remove());}};
+    document.getElementById('engine').textContent='地図：国土地理院タイル＋Leaflet'+(reason?'（'+reason+'）':'')+'。右上で標準/航空写真を切替。ストリートビューはポップアップのリンクからGoogleマップで開く。';};
+  document.head.appendChild(s);}
+window.gm_authFailure=()=>initLeaflet('Google Maps のAPIキー認証に失敗したため切替');
+if(KEY){window.initGoogle=initGoogle;const s=document.createElement('script');
+  s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&callback=initGoogle&loading=async&v=weekly&language=ja&region=JP';
+  s.async=true;s.onerror=()=>initLeaflet('Google Maps を読み込めなかったため切替');document.head.appendChild(s);}
+else initLeaflet('APIキー未設定');
+</script></body></html>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document>
+<name>豊洲マップ（車・赤ちゃん）</name>
+<Style id="s-course"><IconStyle><color>ff0C58EA</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-car"><IconStyle><color>ffD16F1F</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-park"><IconStyle><color>ff5A8A1E</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-sweet"><IconStyle><color>ff7A46D9</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-wagashi"><IconStyle><color>ff2B5A8B</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-lunch"><IconStyle><color>ff128AD0</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-cafe"><IconStyle><color>ffC94F7A</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Style id="s-closed"><IconStyle><color>ff9B938A</color><Icon><href>http://maps.google.com/mapfiles/kml/paddle/wht-blank.png</href></Icon></IconStyle></Style>
+<Folder><name>🚩おすすめコース</name>
+<Placemark><name>🚩1 アーバンドック ららぽーと豊洲（駐車場）</name><styleUrl>#s-course</styleUrl><description>11/30（月）：10:00〜21:00（店舗）／メモ：10:40ごろ着。駐車：最初の60分無料、以降30分ごと（400円とも300円とも出ていて未確認）。買い物で割引。授乳室・おむつ替えあり。雨ならここで過ごす／東京都江東区豊洲2-4-9／豊洲駅から直線0.31km／https://mitsui-shopping-park.com/lalaport/toyosu/</description><Point><coordinates>139.79233,35.65493,0</coordinates></Point></Placemark>
+<Placemark><name>🚩2 ブルーボトルコーヒー 豊洲パーク</name><styleUrl>#s-course</styleUrl><description>11/30（月）：8:00〜19:00／メモ：豊洲公園の中。Google 4.6（766件）。コーヒーを買って芝生へ。犬OK（Googleの表示）／東京都江東区豊洲2-3-6／豊洲駅から直線0.26km／https://maps.google.com/?q=ブルーボトルコーヒー+豊洲パーク</description><Point><coordinates>139.793313,35.65364,0</coordinates></Point></Placemark>
+<Placemark><name>🚩3 豊洲公園（芝生広場）</name><styleUrl>#s-course</styleUrl><description>11/30（月）：24時間／メモ：芝生が広い。ららぽーとの隣で屋内に逃げやすい。Google 4.3／東京都江東区豊洲2-3-6／豊洲駅から直線0.29km／https://www.city.koto.lg.jp/470705/kasenkouen/toyosugururipark.html</description><Point><coordinates>139.793127,35.653378,0</coordinates></Point></Placemark>
+<Placemark><name>🚩4 豊洲六丁目第二公園</name><styleUrl>#s-course</styleUrl><description>11/30（月）：24時間／メモ：市場へ向かう途中の通り道／東京都江東区豊洲6-2-1／豊洲駅から直線0.57km／https://maps.google.com/?q=豊洲六丁目第二公園</description><Point><coordinates>139.792703,35.650463,0</coordinates></Point></Placemark>
+<Placemark><name>🚩5 甘味処 茂助（豊洲市場 管理施設棟3F）</name><styleUrl>#s-course</styleUrl><description>11/30（月）：5:00〜14:30（11/30は市場の営業日）／メモ：夫用：茂助だんごをテイクアウト。Google 4.1（190件）。決済手段は未確認（現金を用意）／東京都江東区豊洲6-6-1／豊洲駅から直線1.61km／https://maps.google.com/?q=甘味処+茂助+豊洲市場</description><Point><coordinates>139.784008,35.644099,0</coordinates></Point></Placemark>
+<Placemark><name>🚩6 豊洲 千客万来</name><styleUrl>#s-course</styleUrl><description>11/30（月）：飲食 10:00〜22:00（3階は〜20:00）／メモ：ランチ。子連れなら 豊洲まるり鮨（3F、10:00〜20:00、Google 3.9・子連れ可）か フードコート的な2Fの店。市場棟の有名寿司店は行列・子連れ不可が多い。屋上の足湯庭園から海が見える／東京都江東区豊洲6-5-1／豊洲駅から直線1.5km／https://www.toyosu-senkyakubanrai.jp/</description><Point><coordinates>139.783638,35.645727,0</coordinates></Point></Placemark>
+<Placemark><name>🚩7 豊洲ぐるり公園（海沿い）</name><styleUrl>#s-course</styleUrl><description>11/30（月）：24時間／メモ：食後の散歩。レインボーブリッジ・晴海が見える海沿いを北へ。一周はつながっていないので、市場の西側から北へ戻る。風が強く寒いので防寒を／東京都江東区豊洲6-1／豊洲駅から直線2.27km／https://www.city.koto.lg.jp/470705/kasenkouen/toyosugururipark.html</description><Point><coordinates>139.777692,35.640775,0</coordinates></Point></Placemark>
+<Placemark><name>🚩8 春海橋公園</name><styleUrl>#s-course</styleUrl><description>11/30（月）：24時間／メモ：旧晴海線の鉄橋跡を使った細長い公園。ここからららぽーとへ戻る（13:20ごろ出発）／東京都江東区豊洲2-3／豊洲駅から直線0.37km／https://maps.google.com/?q=春海橋公園</description><Point><coordinates>139.792089,35.653477,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>カーシェア・駐車場</name>
+<Placemark><name>豊洲 千客万来 駐車場</name><styleUrl>#s-car</styleUrl><description>11/30（月）：（未確認）／メモ：日帰り 7時間 1,200円（観光サイトの記載・未確認）。市場とぐるり公園だけ回るならここに停める手も／東京都江東区豊洲6-5-1／豊洲駅から直線1.48km／https://www.toyosu-senkyakubanrai.jp/</description><Point><coordinates>139.7846,35.6452,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>公園</name>
+</Folder>
+<Folder><name>洋菓子・パン（妻）</name>
+<Placemark><name>リベルベ 豊洲店</name><styleUrl>#s-sweet</styleUrl><description>11/30（月）：8:00〜20:00／メモ：パン。Google 4.2（90件）。ららぽーとから北へ約500m／東京都江東区豊洲3-2-20／豊洲駅から直線0.25km／https://maps.google.com/?q=リベルベ+豊洲店</description><Point><coordinates>139.796233,35.657109,0</coordinates></Point></Placemark>
+<Placemark><name>フルーツピークス セイルパーク店</name><styleUrl>#s-sweet</styleUrl><description>11/30（月）：10:00〜21:00／メモ：フルーツタルト。Google 4.0（102件）。チェーン（宇都宮の果物店系）／東京都江東区豊洲2-1-9／豊洲駅から直線0.25km／https://maps.google.com/?q=フルーツピークス+豊洲</description><Point><coordinates>139.793901,35.65655,0</coordinates></Point></Placemark>
+<Placemark><name>ブーランジェベーグ 豊洲店</name><styleUrl>#s-sweet</styleUrl><description>11/30（月）：10:00〜20:00／メモ：ベーグル。Google 3.7／東京都江東区豊洲3-4-8／豊洲駅から直線0.31km／https://maps.google.com/?q=ブーランジェベーグ+豊洲店</description><Point><coordinates>139.798028,35.657035,0</coordinates></Point></Placemark>
+<Placemark><name>GODIVA Bakery ゴディパン ららぽーと豊洲店</name><styleUrl>#s-sweet</styleUrl><description>11/30（月）：10:00〜21:00／メモ：帰り際にお土産に。チェーン／東京都江東区豊洲2-4-9／豊洲駅から直線0.32km／https://maps.google.com/?q=ゴディパン+ららぽーと豊洲</description><Point><coordinates>139.792288,35.654957,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>和菓子（夫）</name>
+</Folder>
+<Folder><name>ランチ</name>
+<Placemark><name>DDSK サイゴン キッチン</name><styleUrl>#s-lunch</styleUrl><description>11/30（月）：11:00〜15:00／メモ：ベトナム料理。Google 3.9（262件）。子連れ可・犬可（Googleの表示）。ららぽーと案ならここ／東京都江東区豊洲3-2-3／豊洲駅から直線0.36km／https://maps.google.com/?q=DDSK+サイゴンキッチン+豊洲</description><Point><coordinates>139.79403,35.657824,0</coordinates></Point></Placemark>
+<Placemark><name>アジアンダイニング ダリマ 豊洲店</name><styleUrl>#s-lunch</styleUrl><description>11/30（月）：11:00〜15:00／メモ：インド・ネパールカレー。Google 4.0（99件）。子連れ可／東京都江東区豊洲3-2-24／豊洲駅から直線0.3km／https://maps.google.com/?q=ダリマ+豊洲</description><Point><coordinates>139.795086,35.657562,0</coordinates></Point></Placemark>
+<Placemark><name>ブッチャー・リパブリック 豊洲</name><styleUrl>#s-lunch</styleUrl><description>11/30（月）：11:00〜23:00／メモ：アメリカンなBBQ・ソーセージ。Google 4.1（568件）。ららぽーと内／東京都江東区豊洲2-4-9／豊洲駅から直線0.29km／https://maps.google.com/?q=ブッチャーリパブリック+豊洲</description><Point><coordinates>139.792629,35.655254,0</coordinates></Point></Placemark>
+<Placemark><name>WE ARE THE FARM 豊洲</name><styleUrl>#s-lunch</styleUrl><description>11/30（月）：11:00〜15:00／メモ：野菜中心。Google 4.3（569件）。ららぽーと豊洲3の1F／東京都江東区豊洲2-2-1／豊洲駅から直線0.12km／https://maps.google.com/?q=WE+ARE+THE+FARM+豊洲</description><Point><coordinates>139.794539,35.654712,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>カフェ</name>
+<Placemark><name>R.O.STAR 本店</name><styleUrl>#s-cafe</styleUrl><description>11/30（月）：7:00〜20:00／メモ：ロースタリーカフェ。Google 4.2（812件）。子連れ可／東京都江東区豊洲3-2-20／豊洲駅から直線0.17km／https://maps.google.com/?q=R.O.STAR+豊洲</description><Point><coordinates>139.795388,35.656423,0</coordinates></Point></Placemark>
+<Placemark><name>na/cafe</name><styleUrl>#s-cafe</styleUrl><description>11/30（月）：10:00〜18:00／メモ：Google 3.9（188件）。子連れ可／東京都江東区豊洲5-1-6／豊洲駅から直線0.5km／https://maps.google.com/?q=na/cafe+豊洲</description><Point><coordinates>139.793282,35.650919,0</coordinates></Point></Placemark>
+</Folder>
+<Folder><name>11/30（月）は定休</name>
+<Placemark><name>エクラデジュール ららぽーと豊洲</name><styleUrl>#s-closed</styleUrl><description>11/30（月）：月曜定休／メモ：ケーキ Google 4.2。今日は休み／東京都江東区豊洲2-2-1／豊洲駅から直線0.07km／https://maps.google.com/?q=エクラデジュール+ららぽーと豊洲</description><Point><coordinates>139.795071,35.654623,0</coordinates></Point></Placemark>
+<Placemark><name>ペルエメル</name><styleUrl>#s-closed</styleUrl><description>11/30（月）：月曜定休／メモ：豊洲駅直結のパン屋。今日は休み／東京都江東区豊洲5-5-1／豊洲駅から直線0.12km／https://maps.google.com/?q=ペルエメル+豊洲</description><Point><coordinates>139.796316,35.653914,0</coordinates></Point></Placemark>
+<Placemark><name>食堂101</name><styleUrl>#s-closed</styleUrl><description>11/30（月）：月曜定休／メモ：定食 Google 4.1。今日は休み／東京都江東区豊洲2-1-9／豊洲駅から直線0.25km／https://maps.google.com/?q=食堂101+豊洲</description><Point><coordinates>139.793901,35.65655,0</coordinates></Point></Placemark>
+</Folder>
+</Document></kml>

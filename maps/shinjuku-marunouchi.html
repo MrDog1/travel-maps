@@ -1,0 +1,167 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新宿 → 丸の内 イルミネーション散策マップ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F4F2EE;--paper:#fff;--ink:#1D2328;--ink2:#4C565E;--mute:#87909A;--line:#DDD8CF;--hi:#FFF6DA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}}
+:root[data-theme="dark"]{--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line);background:var(--paper)}
+h1{font-size:19px;margin:0;line-height:1.35}
+.sub{font-size:13px;color:var(--ink2);margin:2px 0 0}
+.engine{font-size:11.5px;color:var(--mute)}
+main{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:300px}
+aside{width:380px;max-width:42vw;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--paper);min-height:0}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tools input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer;user-select:none}
+.cats input{margin:0}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+#list{overflow-y:auto;flex:1}
+.item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.5}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--hi)}
+.item b{font-size:14px}
+.item .meta{color:var(--ink2)}
+.item .km{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.iw{font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;line-height:1.55;max-width:300px;color:#1D2328}
+.iw b{font-size:15px}
+.iw .tag{display:inline-block;color:#fff;border-radius:999px;padding:0 8px;font-size:11.5px;margin:2px 0 4px}
+.iw .row{margin:1px 0}.iw .lab{color:#6b7680}
+.iw .links{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.iw a,.iw button.sv{color:#1a5fb4;font:inherit;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:760px){main{flex-direction:column}#map{flex:none;height:58vh}aside{width:auto;max-width:none;border-left:0;border-top:1px solid var(--line)}}
+
+.route-controls{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:13px}
+.route-controls button,.route-controls summary{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:4px 9px;border-radius:6px;cursor:pointer}
+.route-controls details{position:relative}
+.route-controls nav{position:absolute;right:0;min-width:185px;z-index:1200;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px}
+.route-controls a{display:block;padding:6px;color:var(--ink);text-decoration:underline}
+.route-controls .legend{color:var(--ink2)}
+.route-marker{border:2px solid white;border-radius:50%;color:white;font-weight:700;text-align:center;line-height:20px;box-shadow:0 1px 4px #0007}
+@media (max-width:760px){.route-controls nav{right:auto;left:0}#map{height:48dvh;min-height:220px}}
+</style></head><body>
+<header><h1>新宿 → 丸の内 イルミネーション散策マップ</h1><p class="sub">16:30 新宿集合・18:35 東京駅解散の目安 ｜ クリスマス演出は2026年12月25日まで</p><div class="route-controls" id="route-controls"></div><div class="engine" id="engine"></div></header>
+<main><div id="map"></div>
+<aside><div class="tools"><input type="search" id="q" placeholder="名前・メモで絞り込み"><div class="cats" id="cats"></div></div><div id="list"></div></aside></main>
+<script>
+const CFG={"title": "新宿 → 丸の内 イルミネーション散策マップ", "subtitle": "16:30 新宿集合・18:35 東京駅解散の目安 ｜ クリスマス演出は2026年12月25日まで", "home": {"name": "Suicaのペンギン広場", "lat": 35.68792, "lon": 139.700987, "match": "手入力"}, "categories": {"shinjuku": {"label": "新宿", "color": "#14735A"}, "marunouchi": {"label": "丸の内", "color": "#215DB0"}}, "fields": [["time", "時刻"], ["memo", "見どころ"]], "points": [{"name": "1. Suicaのペンギン広場", "label": "1", "addr": "東京都渋谷区千駄ヶ谷5-24-55", "lat": 35.68792, "lon": 139.700987, "time": "16:30", "memo": "集合。JR新宿駅 新南改札を出てすぐ。", "url": "https://www.odakyu-ag.co.jp/minamillumi2026/", "source": "https://nightview.info/detail/suica_penguin/", "gmap": "https://www.google.com/maps/search/?api=1&query=Suica%E3%81%AE%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3%E5%BA%83%E5%A0%B4%20%E6%9D%B1%E4%BA%AC", "cat": "shinjuku"}, {"name": "2. 新宿サザンテラス", "label": "2", "addr": "東京都渋谷区代々木2-2-1", "lat": 35.68733, "lon": 139.70048, "time": "16:40ごろ", "memo": "2階の遊歩道を小田急サザンタワー方面へ。", "url": "https://www.gotokyo.org/en/spot/401/index.html", "source": "https://mapcarta.com/W157165825", "gmap": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E5%AE%BF%E3%82%B5%E3%82%B6%E3%83%B3%E3%83%86%E3%83%A9%E3%82%B9%20%E6%9D%B1%E4%BA%AC", "cat": "shinjuku"}, {"name": "3. 新宿マインズタワー", "label": "3", "addr": "東京都渋谷区代々木2-1-1", "lat": 35.6865412, "lon": 139.6988507, "time": "16:50ごろ", "memo": "イルミネーションを見たら新南改札前のデッキ方面へ戻る。", "url": "https://www.kanko-shinjuku.jp/minispecial/history/article_4711.html", "source": "https://mapcarta.com/ja/W137189958", "gmap": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E5%AE%BF%E3%83%9E%E3%82%A4%E3%83%B3%E3%82%BA%E3%82%BF%E3%83%AF%E3%83%BC%20%E6%9D%B1%E4%BA%AC", "cat": "shinjuku"}, {"name": "4. タカシマヤ タイムズスクエア", "label": "4", "addr": "東京都渋谷区千駄ヶ谷5-24-2", "lat": 35.6876273, "lon": 139.7023514, "time": "17:00ごろ", "memo": "2階JR口ツリー。デッキは17:00点灯。ピンは施設位置。", "url": "https://www.takashimaya.co.jp/shinjuku/access/", "source": "https://mapfan.com/spots/S3CI4%2C0F0%2CXMRK0", "gmap": "https://www.google.com/maps/search/?api=1&query=%E3%82%BF%E3%82%AB%E3%82%B7%E3%83%9E%E3%83%A4%20%E3%82%BF%E3%82%A4%E3%83%A0%E3%82%BA%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%20%E6%9D%B1%E4%BA%AC", "cat": "shinjuku"}, {"name": "5. JR新宿駅 新南改札", "label": "5", "addr": "東京都渋谷区千駄ヶ谷5-24-55", "lat": 35.68812, "lon": 139.70097, "time": "17:10ごろ", "memo": "JR中央線快速 東京方面へ。ピンは改札付近。", "url": "https://www.jreast.co.jp/estation/stations/866.html", "source": "https://www.jreast.co.jp/press/2016/tokyo/20160706_t01.pdf", "gmap": "https://www.google.com/maps/search/?api=1&query=JR%E6%96%B0%E5%AE%BF%E9%A7%85%20%E6%96%B0%E5%8D%97%E6%94%B9%E6%9C%AD%20%E6%9D%B1%E4%BA%AC", "cat": "shinjuku"}, {"name": "6. JR東京駅 丸の内南口", "label": "6", "addr": "東京都千代田区丸の内1-9-1", "lat": 35.680594, "lon": 139.765281, "time": "17:35ごろまでに", "memo": "丸の内南口からKITTEへ。", "url": "https://marunouchi.jp-kitte.jp/guide/", "source": "https://www.navitime.co.jp/poi?spot=02036-00006668015", "gmap": "https://www.google.com/maps/search/?api=1&query=JR%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E4%B8%B8%E3%81%AE%E5%86%85%E5%8D%97%E5%8F%A3%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "7. KITTE丸の内", "label": "7", "addr": "東京都千代田区丸の内2-7-2", "lat": 35.679739, "lon": 139.764587, "time": "17:40 ショー", "memo": "1階アトリウム。約5分。", "url": "https://marunouchi.jp-kitte.jp/shop/white_kitte2026/", "source": "https://www.navitime.co.jp/poi?spot=02301-1300618", "gmap": "https://www.google.com/maps/search/?api=1&query=KITTE%E4%B8%B8%E3%81%AE%E5%86%85%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "8. 丸の内ブリックスクエア", "label": "8", "addr": "東京都千代田区丸の内2-6-1", "lat": 35.67847, "lon": 139.76298, "time": "17:45〜18:10", "memo": "三菱一号館広場のツリーを見て仲通りへ。", "url": "https://www.marunouchi.com/lp/brightholiday2026/", "source": "https://mapcarta.com/ja/W907090753", "gmap": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E3%81%AE%E5%86%85%E3%83%96%E3%83%AA%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "9. 丸の内仲通り", "label": "9", "addr": "東京都千代田区丸の内2-5-1付近", "lat": 35.67998, "lon": 139.7629, "time": "17:45〜18:10", "memo": "ブリックスクエアから丸ビルへ。ピンは丸の内二丁目ビル沿いの通りの目安。", "url": "https://marunouchi-streetpark.com/map_contents/", "source": "https://www.marunouchi.com/lp/brightholiday2026/MARUNOUCHI_BRIGHT_HOLIDAY_MAP.pdf", "gmap": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E3%81%AE%E5%86%85%E4%BB%B2%E9%80%9A%E3%82%8A%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "10. 丸ビル マルキューブ", "label": "10", "addr": "東京都千代田区丸の内2-4-1", "lat": 35.68127, "lon": 139.76371, "time": "18:15 ショー", "memo": "1階で『魔法の雪』を鑑賞。約3分。", "url": "https://www.marunouchi.com/lp/brightholiday2026/", "source": "https://tokyo-marunouchi.jp/ja/facilities/3050", "gmap": "https://www.google.com/maps/search/?api=1&query=%E4%B8%B8%E3%83%93%E3%83%AB%20%E3%83%9E%E3%83%AB%E3%82%AD%E3%83%A5%E3%83%BC%E3%83%96%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "11. 新丸ビル", "label": "11", "addr": "東京都千代田区丸の内1-5-1", "lat": 35.682563, "lon": 139.764395, "time": "18:20ごろ", "memo": "3階アトリウムでグリフィンドールの談話室を見る。", "url": "https://www.marunouchi.com/lp/brightholiday2026/", "source": "https://www.navitime.co.jp/poi?spot=02301-1400338", "gmap": "https://www.google.com/maps/search/?api=1&query=%E6%96%B0%E4%B8%B8%E3%83%93%E3%83%AB%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "12. 行幸通り", "label": "12", "addr": "東京都千代田区丸の内1丁目", "lat": 35.681954, "lon": 139.76344, "time": "18:25ごろ", "memo": "東京駅方面を向いて赤レンガ駅舎を撮影。", "url": "https://marunouchi-streetpark.com/map_contents/", "source": "https://tokyo-marunouchi.jp/ja/facilities/222", "gmap": "https://www.google.com/maps/search/?api=1&query=%E8%A1%8C%E5%B9%B8%E9%80%9A%E3%82%8A%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}, {"name": "13. 東京駅 丸の内駅前広場", "label": "13", "addr": "東京都千代田区丸の内1-9-1付近", "lat": 35.68157, "lon": 139.76531, "time": "18:35ごろ", "memo": "東京駅で散策終了。", "url": "https://www.tokyostationcity.com/", "source": "https://mapcarta.com/ja/W23840805", "gmap": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E4%B8%B8%E3%81%AE%E5%86%85%E9%A7%85%E5%89%8D%E5%BA%83%E5%A0%B4%20%E6%9D%B1%E4%BA%AC", "cat": "marunouchi"}], "segments": [{"name": "新宿の徒歩（概略）", "kind": "shinjuku", "color": "#14735A", "path": [[35.68792, 139.700987], [35.68803, 139.70021], [35.68733, 139.70048], [35.68691, 139.7001], [35.68674, 139.69946], [35.6865412, 139.6988507], [35.68674, 139.69946], [35.68691, 139.7001], [35.68733, 139.70048], [35.68803, 139.70021], [35.68792, 139.700987], [35.68793, 139.70176], [35.6876273, 139.7023514], [35.68793, 139.70176], [35.68812, 139.70097]], "url": "https://www.google.com/maps/dir/?api=1&origin=Suica%E3%81%AE%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3%E5%BA%83%E5%A0%B4%20%E6%96%B0%E5%AE%BF&destination=JR%E6%96%B0%E5%AE%BF%E9%A7%85%20%E6%96%B0%E5%8D%97%E6%94%B9%E6%9C%AD&travelmode=walking&waypoints=%E6%96%B0%E5%AE%BF%E3%82%B5%E3%82%B6%E3%83%B3%E3%83%86%E3%83%A9%E3%82%B9%7C%E6%96%B0%E5%AE%BF%E3%83%9E%E3%82%A4%E3%83%B3%E3%82%BA%E3%82%BF%E3%83%AF%E3%83%BC%7C%E3%82%BF%E3%82%AB%E3%82%B7%E3%83%9E%E3%83%A4%E3%82%BF%E3%82%A4%E3%83%A0%E3%82%BA%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2"}, {"name": "JR中央線快速（概略）", "kind": "train", "color": "#A85110", "path": [[35.68812, 139.70097], [35.68352, 139.70208], [35.68114, 139.70798], [35.67972, 139.71198], [35.68107, 139.71982], [35.68601, 139.73065], [35.69105, 139.73672], [35.70107, 139.74513], [35.702, 139.75363], [35.6996, 139.7634], [35.69802, 139.76735], [35.69481, 139.77077], [35.69172, 139.77088], [35.68497, 139.76808], [35.680594, 139.765281]], "url": "https://timetables.jreast.co.jp/timetable/list0866.html"}, {"name": "丸の内の徒歩（概略）", "kind": "marunouchi", "color": "#215DB0", "path": [[35.680594, 139.765281], [35.67998, 139.76471], [35.679739, 139.764587], [35.67895, 139.76404], [35.67847, 139.76298], [35.67902, 139.76246], [35.67998, 139.7629], [35.68109, 139.76336], [35.68127, 139.76371], [35.68181, 139.76363], [35.682563, 139.764395], [35.68207, 139.7641], [35.681954, 139.76344], [35.68157, 139.76531]]}], "walkLinks": [["新宿の徒歩案内", "https://www.google.com/maps/dir/?api=1&origin=Suica%E3%81%AE%E3%83%9A%E3%83%B3%E3%82%AE%E3%83%B3%E5%BA%83%E5%A0%B4%20%E6%96%B0%E5%AE%BF&destination=JR%E6%96%B0%E5%AE%BF%E9%A7%85%20%E6%96%B0%E5%8D%97%E6%94%B9%E6%9C%AD&travelmode=walking&waypoints=%E6%96%B0%E5%AE%BF%E3%82%B5%E3%82%B6%E3%83%B3%E3%83%86%E3%83%A9%E3%82%B9%7C%E6%96%B0%E5%AE%BF%E3%83%9E%E3%82%A4%E3%83%B3%E3%82%BA%E3%82%BF%E3%83%AF%E3%83%BC%7C%E3%82%BF%E3%82%AB%E3%82%B7%E3%83%9E%E3%83%A4%E3%82%BF%E3%82%A4%E3%83%A0%E3%82%BA%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2"], ["丸の内の徒歩案内・前半", "https://www.google.com/maps/dir/?api=1&origin=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E4%B8%B8%E3%81%AE%E5%86%85%E5%8D%97%E5%8F%A3&destination=%E4%B8%B8%E3%83%93%E3%83%AB&travelmode=walking&waypoints=KITTE%E4%B8%B8%E3%81%AE%E5%86%85%7C%E4%B8%B8%E3%81%AE%E5%86%85%E3%83%96%E3%83%AA%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%7C%E4%B8%B8%E3%81%AE%E5%86%85%E4%BB%B2%E9%80%9A%E3%82%8A%20%E4%B8%B8%E3%81%AE%E5%86%85%E4%BA%8C%E4%B8%81%E7%9B%AE%E3%83%93%E3%83%AB"], ["丸の内の徒歩案内・後半", "https://www.google.com/maps/dir/?api=1&origin=%E4%B8%B8%E3%83%93%E3%83%AB&destination=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E4%B8%B8%E3%81%AE%E5%86%85%E9%A7%85%E5%89%8D%E5%BA%83%E5%A0%B4&travelmode=walking&waypoints=%E6%96%B0%E4%B8%B8%E3%83%93%E3%83%AB%7C%E8%A1%8C%E5%B9%B8%E9%80%9A%E3%82%8A%20%E4%B8%B8%E3%81%AE%E5%86%85"]]}, KEY="AIzaSyCHBeJDXhveNrlTqhZ4ZKQPTIm1wfqNuxo";
+const CATS=CFG.categories, ORDER=Object.keys(CATS), F=CFG.fields||[], HOME=CFG.home, PTS=CFG.points;
+const show=Object.fromEntries(ORDER.map(c=>[c,true]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gmaps=p=>p.gmap;
+const gsv=p=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lon;
+function card(p,inMap){const c=CATS[p.cat]||{label:p.cat,color:'#888'};
+  let h='<div class="iw"><b>'+esc(p.name)+'</b><br><span class="tag" style="background:'+c.color+'">'+esc(c.label)+'</span>';
+  F.forEach(([k,l])=>{if(p[k])h+='<div class="row"><span class="lab">'+esc(l)+'：</span>'+esc(p[k])+'</div>';});
+  if(p.note)h+='<div class="row">'+esc(p.note)+'</div>';
+  h+='<div class="row lab">'+esc(p.addr||'')+'</div><div class="links">';
+  if(p.url)h+='<a href="'+esc(p.url)+'" target="_blank" rel="noopener">詳細ページ</a>';
+  h+='<a href="'+gmaps(p)+'" target="_blank" rel="noopener">Googleマップで開く</a>';
+  h+=inMap?'<button class="sv" data-sv="'+p._i+'">ストリートビュー</button>':'<a href="'+gsv(p)+'" target="_blank" rel="noopener">ストリートビュー</a>';
+  return h+'</div></div>';}
+// ---- サイドバー ----
+const list=document.getElementById('list'), q=document.getElementById('q');
+PTS.forEach((p,i)=>p._i=i);
+const sorted=PTS;
+let api=null, cur=null;
+function renderList(){list.innerHTML='';const s=q.value.trim();
+  sorted.forEach(p=>{if(!show[p.cat])return;const txt=[p.name,p.note,...F.map(([k])=>p[k])].join(' ');if(s&&!txt.includes(s))return;
+    const d=document.createElement('div');d.className='item'+(cur===p._i?' on':'');d.id='it'+p._i;
+    d.innerHTML='<span class="km">'+''+'</span><span class="sw" style="background:'+(CATS[p.cat]||{}).color+'"></span> <b>'+esc(p.name)+'</b><div class="meta">'+F.slice(0,2).map(([k])=>esc(p[k]||'')).filter(Boolean).join('｜')+'</div>';
+    d.onclick=()=>{select(p._i,true);};list.appendChild(d);});}
+function select(i,fromList){cur=i;document.querySelectorAll('.item.on').forEach(e=>e.classList.remove('on'));
+  const it=document.getElementById('it'+i);if(it){it.classList.add('on');if(!fromList)it.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  api&&api.open(i,fromList);}
+const cw=document.getElementById('cats');
+ORDER.forEach(c=>{const n=PTS.filter(p=>p.cat===c).length;if(!n)return;const l=document.createElement('label');
+  l.innerHTML='<input type="checkbox" checked><span class="sw" style="background:'+CATS[c].color+'"></span>'+esc(CATS[c].label)+'（'+n+'）';
+  l.querySelector('input').onchange=e=>{show[c]=e.target.checked;renderList();api&&api.filter();};cw.appendChild(l);});
+
+q.oninput=renderList;renderList();
+const controls=document.getElementById('route-controls');
+for(const [area,label] of Object.entries({all:'全ルート',shinjuku:'新宿を拡大',marunouchi:'丸の内を拡大'})){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.onclick=()=>api?.focus(area);
+  controls.append(button);
+}
+const directions=document.createElement('details');
+directions.innerHTML='<summary>徒歩案内</summary><nav></nav>';
+for(const [label,url] of CFG.walkLinks){
+  const link=document.createElement('a');
+  link.href=url;
+  link.target='_blank';
+  link.rel='noopener';
+  link.textContent=label;
+  directions.querySelector('nav').append(link);
+}
+controls.append(directions);
+const legend=document.createElement('span');
+legend.className='legend';
+legend.textContent='実線：徒歩　破線：JR中央線快速　線は経路の概略';
+controls.append(legend);
+const areaPoints=area=>area==='all'?CFG.segments.flatMap(segment=>segment.path):PTS.filter(p=>p.cat===area).map(p=>[p.lat,p.lon]);
+
+// ---- Google Maps ----
+function initGoogle(){const g=google.maps;
+  const map=new g.Map(document.getElementById('map'),{center:{lat:HOME.lat,lng:HOME.lon},zoom:11,mapTypeControl:true,
+    mapTypeControlOptions:{mapTypeIds:['roadmap','satellite','hybrid','terrain']},streetViewControl:true,fullscreenControl:true,gestureHandling:'greedy'});
+  const iw=new g.InfoWindow(), b=new g.LatLngBounds(), sv=map.getStreetView(), svs=new g.StreetViewService();
+
+  CFG.segments.forEach(segment=>{
+    const paths=segment.path.map(([lat,lng])=>({lat,lng}));
+    const dashed=segment.kind==='train';
+    const icons=dashed?[{icon:{path:'M 0,-1 0,1',strokeColor:segment.color,strokeOpacity:1,strokeWeight:3,scale:3},repeat:'13px'}]:[];
+    new g.Polyline({map,path:paths,strokeColor:segment.color,strokeWeight:5,strokeOpacity:dashed?0:0.85,icons,clickable:false});
+  });
+  const focus=area=>{
+    const bounds=new g.LatLngBounds();
+    areaPoints(area).forEach(([lat,lng])=>bounds.extend({lat,lng}));
+    g.event.addListenerOnce(map,'idle',()=>{if(map.getZoom()>17)map.setZoom(17);});
+    map.fitBounds(bounds,46);
+  };
+  (CFG.rings_km||[]).forEach(km=>new g.Circle({map,center:{lat:HOME.lat,lng:HOME.lon},radius:km*1000,strokeColor:'#666',strokeOpacity:.5,strokeWeight:1,fillOpacity:0,clickable:false}));
+  b.extend({lat:HOME.lat,lng:HOME.lon});
+  const mk=PTS.map(p=>{const m=new g.Marker({map,position:{lat:p.lat,lng:p.lon},title:p.name,label:{text:p.label,color:'#fff',fontSize:'11px',fontWeight:'700'},
+      icon:{path:g.SymbolPath.CIRCLE,scale:12,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});
+    m.addListener('click',()=>select(p._i,false));b.extend(m.getPosition());return m;});
+  focus('all');
+  g.event.addListener(iw,'domready',()=>{const bt=document.querySelector('button.sv');if(!bt)return;bt.onclick=()=>{const p=PTS[+bt.dataset.sv];
+    svs.getPanorama({location:{lat:p.lat,lng:p.lon},radius:200},(d,st)=>{if(st==='OK'){sv.setPosition(d.location.latLng);sv.setPov({heading:0,pitch:0});sv.setVisible(true);}else alert_('この地点の近く200m以内にストリートビューがありません');});};});
+  api={focus,open(i,pan){const p=PTS[i];iw.setContent(card(p,true));iw.open({map,anchor:mk[i]});if(pan){map.panTo(mk[i].getPosition());if(map.getZoom()<14)map.setZoom(15);}},
+       filter(){mk.forEach((m,i)=>m.setVisible(!!show[PTS[i].cat]));}};
+  document.getElementById('engine').textContent='地図：Google Maps（左上で地図/航空写真を切替、人型アイコンや「ストリートビュー」でストリートビュー）';}
+function alert_(m){document.getElementById('engine').textContent=m;}
+// ---- Leaflet + 国土地理院タイル（フォールバック） ----
+function initLeaflet(reason){document.getElementById('map').innerHTML='';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{
+    const L=window.L, map=L.map('map');
+    const std=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'}).addTo(map);
+    const pale=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'国土地理院'});
+    const photo=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:'国土地理院'});
+    L.control.layers({'標準地図':std,'淡色地図':pale,'航空写真':photo}).addTo(map);
+
+    CFG.segments.forEach(segment=>L.polyline(segment.path,{color:segment.color,weight:5,opacity:0.85,dashArray:segment.kind==='train'?'7 7':null,interactive:false}).addTo(map));
+    const focus=area=>map.fitBounds(areaPoints(area),{padding:[30,30],maxZoom:17});
+    (CFG.rings_km||[]).forEach(km=>L.circle([HOME.lat,HOME.lon],{radius:km*1000,color:'#666',weight:1,fill:false,dashArray:'4 4',interactive:false}).addTo(map));
+    const mk=PTS.map(p=>L.marker([p.lat,p.lon],{title:p.name,icon:L.divIcon({html:'<div class="route-marker" style="background:'+CATS[p.cat].color+'">'+p.label+'</div>',className:'',iconSize:[24,24],iconAnchor:[12,12]})})
+      .bindPopup(card(p,false),{maxWidth:320}).on('click',()=>select(p._i,false)).addTo(map));
+    focus('all');
+    api={focus,open(i,pan){if(pan)map.setView(mk[i].getLatLng(),Math.max(map.getZoom(),17));mk[i].openPopup();},
+         filter(){mk.forEach((m,i)=>show[PTS[i].cat]?m.addTo(map):m.remove());}};
+    document.getElementById('engine').textContent='地図：国土地理院タイル＋Leaflet'+(reason?'（'+reason+'）':'')+'。右上で標準/航空写真を切替。ストリートビューはポップアップのリンクからGoogleマップで開く。';};
+  document.head.appendChild(s);}
+window.gm_authFailure=()=>initLeaflet('Google Maps のAPIキー認証に失敗したため切替');
+if(KEY){window.initGoogle=initGoogle;const s=document.createElement('script');
+  s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&callback=initGoogle&loading=async&v=weekly&language=ja&region=JP';
+  s.async=true;s.onerror=()=>initLeaflet('Google Maps を読み込めなかったため切替');document.head.appendChild(s);}
+else initLeaflet('APIキー未設定');
+</script></body></html>

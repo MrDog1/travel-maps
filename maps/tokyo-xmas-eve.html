@@ -1,0 +1,119 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京駅・丸の内 クリスマスイブ半日マップ（12/24 木）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#F4F2EE;--paper:#fff;--ink:#1D2328;--ink2:#4C565E;--mute:#87909A;--line:#DDD8CF;--hi:#FFF6DA}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}}
+:root[data-theme="dark"]{--bg:#12171B;--paper:#1A2228;--ink:#E7EBEE;--ink2:#B5BFC7;--mute:#7F8A94;--line:#2C3740;--hi:#2E2A1C}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;display:flex;flex-direction:column}
+header{padding:12px 16px 8px;border-bottom:1px solid var(--line);background:var(--paper)}
+h1{font-size:19px;margin:0;line-height:1.35}
+.sub{font-size:13px;color:var(--ink2);margin:2px 0 0}
+.engine{font-size:11.5px;color:var(--mute)}
+main{flex:1;display:flex;min-height:0}
+#map{flex:1;min-height:300px}
+aside{width:380px;max-width:42vw;display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--paper);min-height:0}
+.tools{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.tools input[type=search]{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats label{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;cursor:pointer;user-select:none}
+.cats input{margin:0}
+.sw{width:10px;height:10px;border-radius:50%;display:inline-block}
+#list{overflow-y:auto;flex:1}
+.item{padding:9px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px;line-height:1.5}
+.item:hover{background:var(--bg)}
+.item.on{background:var(--hi)}
+.item b{font-size:14px}
+.item .meta{color:var(--ink2)}
+.item .km{float:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.iw{font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;line-height:1.55;max-width:300px;color:#1D2328}
+.iw b{font-size:15px}
+.iw .tag{display:inline-block;color:#fff;border-radius:999px;padding:0 8px;font-size:11.5px;margin:2px 0 4px}
+.iw .row{margin:1px 0}.iw .lab{color:#6b7680}
+.iw .links{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.iw a,.iw button.sv{color:#1a5fb4;font:inherit;font-size:12.5px;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:760px){main{flex-direction:column}#map{flex:none;height:58vh}aside{width:auto;max-width:none;border-left:0;border-top:1px solid var(--line)}}
+</style></head><body>
+<header><h1>東京駅・丸の内 クリスマスイブ半日マップ（12/24 木）</h1><p class="sub">A＝13時に出て もうやんカレー京橋→八重洲（ケーキ）→丸の内（16:00点灯→KITTE 16:40→丸ビル 17:00）→大手町17:15ごろ。B＝15時に出て 大手町→オアゾ→新丸ビルでカレー→仲通り→丸ビル 17:00。晴れ・日の入り16:33</p><div class="engine" id="engine"></div></header>
+<main><div id="map"></div>
+<aside><div class="tools"><input type="search" id="q" placeholder="名前・メモで絞り込み"><div class="cats" id="cats"></div></div><div id="list"></div></aside></main>
+<script>
+const CFG={"title": "東京駅・丸の内 クリスマスイブ半日マップ（12/24 木）", "subtitle": "A＝13時に出て もうやんカレー京橋→八重洲（ケーキ）→丸の内（16:00点灯→KITTE 16:40→丸ビル 17:00）→大手町17:15ごろ。B＝15時に出て 大手町→オアゾ→新丸ビルでカレー→仲通り→丸ビル 17:00。晴れ・日の入り16:33", "home": {"name": "JR東京駅 丸の内中央口", "lat": 35.681252, "lon": 139.767242, "match": "手入力"}, "categories": {"a": {"label": "プランA（13時発・もうやん京橋）", "color": "#C0392B"}, "m": {"label": "丸の内（A・B共通）", "color": "#215DB0"}, "b": {"label": "プランB（15時発・新丸ビルでカレー）", "color": "#14735A"}, "alt": {"label": "ほかの候補・別ルート", "color": "#6B7A85"}}, "fields": [["time", "時刻"], ["memo", "すること"], ["cover", "屋内/外"], ["price", "料金"], ["baby", "授乳・赤ちゃん"], ["source", "確認"]], "points": [{"name": "A1. もうやんカレー 京橋店（東京スクエアガーデン B1）", "label": "A1", "cat": "a", "lat": 35.676559, "lon": 139.768524, "addr": "東京都中央区京橋3-1-1 東京スクエアガーデン B1F", "time": "13:50〜14:40（木 11:30〜15:00、最終入店14:30。15〜18時は中休み）", "memo": "ランチビュッフェ。取りに行くのは1人ずつ（抱っこ紐の上に熱いカレーを持たない）。同じB1にヘラルボニーのツリー。大手町店は2026/8閉店", "url": "https://tokyo-sg.com/shop-list/", "baby": "子供可（食べログ）。抱っこ紐・乳児は未確認（03-5542-1681）", "price": "一回盛り1,200円・無制限1,300円の例（2026年口コミ・今の値段は未確認）", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=4764844483101226308", "match": "手入力", "km": 0.53}, {"name": "A2. 東京ミッドタウン八重洲（あかちゃんフラット・アドベント装飾）", "label": "A2", "cat": "a", "lat": 35.679695, "lon": 139.769165, "addr": "東京都中央区八重洲2-2-1", "time": "14:50〜15:15（1Fガレリアのツリーは16:00〜）", "memo": "B1「あかちゃんフラット」で授乳・おむつ。B1〜3Fのアドベント装飾とフォトスポット", "url": "https://www.yaesu.tokyo-midtown.com/special/xmas/", "baby": "B1 授乳室・おむつ替え・シンク", "price": "無料", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=17053656474046209532", "match": "手入力", "km": 0.25}, {"name": "A3. 大丸東京店1F・東京ギフトパレット（クリスマスケーキ）", "label": "A3", "cat": "a", "lat": 35.6818, "lon": 139.7685, "addr": "東京都千代田区丸の内1-9-1 東京駅 八重洲北口", "time": "15:15〜15:30（大丸1F 12/24 10:00〜20:30）", "memo": "キハチ：クリスマスショート12cm 4,600円ほか（12/24 予約なし店頭販売と明記）。1人用ならピエール・エルメ「モンブラン ア マ ファッソン」999円。保冷剤をもらう", "url": "https://www.tokyoeki-1bangai.co.jp/tokyogiftpalette/special3/index_cd-000020.html", "baby": "大丸9F ベビー休憩室（〜20:00）", "price": "999円〜4,600円", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=4527913295995155360", "match": "手入力", "km": 0.13}, {"name": "A4. 東京駅 北自由通路（八重洲→丸の内）", "label": "A4", "cat": "a", "lat": 35.68262, "lon": 139.767, "addr": "東京都千代田区丸の内1-9-1", "time": "15:30", "memo": "改札の外の通路で丸の内北口へ", "url": "https://www.jreast.co.jp/estation/stations/1039.html", "baby": "", "price": "", "cover": "屋根あり", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=3733815882958744453", "match": "手入力", "km": 0.15}, {"name": "5. 丸の内オアゾ 1F「PATRONUS FOREST」", "label": "5", "cat": "m", "lat": 35.683708, "lon": 139.766266, "addr": "東京都千代田区丸の内1-6-4", "time": "A 15:40／B 15:40（11:00〜21:00）", "memo": "ハリー・ポッターの守護霊の森。B は大手町駅 B2c 出口から直結", "url": "https://www.warnerbros.co.jp/news/57-brcl_6x2g/", "baby": "4F ベビールーム", "price": "無料", "cover": "屋内", "source": "2026-12-23 確認", "match": "手入力", "km": 0.29}, {"name": "6. 新丸ビル 3F「HOGWARTS COMMON ROOM」", "label": "6", "cat": "m", "lat": 35.6825868, "lon": 139.7644093, "addr": "東京都千代田区丸の内1-5-1", "time": "A 15:50／B 16:30（11:00〜21:00）", "memo": "グリフィンドールの談話室", "url": "https://www.warnerbros.co.jp/news/57-brcl_6x2g/", "baby": "4F ベビールーム（授乳個室2・お湯）", "price": "無料", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=5780978980323290428", "match": "手入力", "km": 0.3}, {"name": "7. 行幸通り「HOGWARTS WINTER WALK」", "label": "7", "cat": "m", "lat": 35.681954, "lon": 139.76344, "addr": "東京都千代田区丸の内1丁目 行幸通り", "time": "16:00 点灯（ツリーは11:00〜24:00）", "memo": "A は点灯の瞬間に。赤レンガ駅舎が正面", "url": "https://www.marunouchi.com/pickup/event/11233/", "baby": "", "price": "無料", "cover": "屋外", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=15153520047451643520", "match": "手入力", "km": 0.35}, {"name": "8. 丸の内仲通り クリスマスマーケット（Marunouchi Street Park）", "label": "8", "cat": "m", "lat": 35.6812, "lon": 139.7631, "addr": "東京都千代田区丸の内2丁目 丸の内仲通り", "time": "A 16:05〜16:30／B 16:45（11:00〜22:00、イルミは16:00〜24:00）", "memo": "屋台・雑貨。仲通りの並木が点灯。日の入り16:33", "url": "https://marunouchi-streetpark.com/", "baby": "", "price": "入場無料（飲食は別）", "cover": "屋外", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=15007180366867608940", "match": "手入力", "km": 0.37}, {"name": "9. KITTE丸の内 1F「WHITE KITTE」", "label": "9", "cat": "m", "lat": 35.679739, "lon": 139.764587, "addr": "東京都千代田区丸の内2-7-2", "time": "A 16:40 光のショー（毎時10分・40分、約5分）", "memo": "『Angels of Christmas』。疲れたらここで帰る（大手町 16:55ごろ）", "url": "https://marunouchi.jp-kitte.jp/shop/white_kitte2026/", "baby": "5F 授乳室", "price": "無料", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=11485552472590411274", "match": "手入力", "km": 0.29}, {"name": "10. 丸ビル 1F マルキューブ「HOGWARTS SNOW TREE」", "label": "10", "cat": "m", "lat": 35.6810403, "lon": 139.7638027, "addr": "東京都千代田区丸の内2-4-1", "time": "17:00 その日最初のショー（17:00〜21:00 15分ごと、約3分）", "memo": "見たらすぐ帰る", "url": "https://www.marunouchi.com/lp/brightholiday2026/", "baby": "3F ベビールーム（11:00〜21:00、授乳個室4）", "price": "無料", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=6978425704912501083", "match": "手入力", "km": 0.31}, {"name": "11. 東京メトロ東西線 大手町駅（帰り）", "label": "11", "cat": "m", "lat": 35.6855, "lon": 139.7663, "addr": "東京都千代田区大手町1丁目", "time": "17:15ごろ発 → 高田馬場17:29 → 西武各停", "memo": "丸ビルB1から地下で北へ。4〜5号車が比較的空く。高田馬場から各停にすると座りやすい", "url": "https://www.tokyometro.jp/station/otemachi/index.html", "baby": "", "price": "鷺ノ宮まで416円/人", "cover": "地下", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=1793373367510181944", "match": "手入力", "km": 0.48}, {"name": "A0. 東京メトロ東西線 日本橋駅（Aの行き）", "label": "A0", "cat": "a", "lat": 35.682995, "lon": 139.773178, "addr": "東京都中央区日本橋1丁目", "time": "13:37ごろ着", "memo": "中央通りに出て南へ、京橋まで直線約830m（平ら）", "url": "https://www.tokyometro.jp/station/nihombashi/index.html", "baby": "", "price": "鷺ノ宮から416円/人", "cover": "屋外の大通り", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=14654440663653794343", "match": "手入力", "km": 0.57}, {"name": "B. Spice Theater 新丸ビル店（B1）", "label": "B", "cat": "b", "lat": 35.6827, "lon": 139.7646, "addr": "東京都千代田区丸の内1-5-1 新丸ビル B1F", "time": "15:50〜16:30（昼11:00〜16:00・夜16:00〜）", "memo": "15〜16時台も通しで開いている。同じB1の POINT ET LIGNE で限定パン「ノエル」", "url": "https://www.marunouchi.com/tenants/20050/", "baby": "未就学児可・ベビーカー可の掲載（抱っこ紐は未確認）", "price": "カレー2種1,150円の例", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=3623874199768803614", "match": "手入力", "km": 0.29}, {"name": "他. FISH 丸の内店（オアゾ B1）", "label": "他", "cat": "alt", "lat": 35.6836, "lon": 139.7661, "addr": "東京都千代田区丸の内1-6-4 丸の内オアゾ B1F", "time": "11:00〜21:00", "memo": "フィッシュ＆キーマ。カウンター15席", "url": "https://www.marunouchi.com/tenants/10174/", "baby": "", "price": "小盛り2種1,600円の例", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=13662763436524824749", "match": "手入力", "km": 0.28}, {"name": "他. HIGASHIYA man 丸の内（夫用の和菓子）", "label": "他", "cat": "alt", "lat": 35.6838, "lon": 139.7648, "addr": "東京都千代田区丸の内1-4-5 三菱UFJ信託銀行本店ビル1F", "time": "平日 11:00〜19:00", "memo": "蒸したての饅頭", "url": "https://www.higashiya.com/shop/man-marunouchi/", "baby": "", "price": "未確認", "cover": "屋内", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=13021011809594587837", "match": "手入力", "km": 0.36}, {"name": "他. 東京メトロ有楽町線 有楽町駅（乗換なしで中村橋へ）", "label": "他", "cat": "alt", "lat": 35.67525, "lon": 139.76305, "addr": "東京都千代田区有楽町1丁目", "time": "直通の各停は1時間に2本ほど（時刻未確認）", "memo": "KITTEから直線約600m。中村橋まで約40分・乗換なし", "url": "https://www.tokyometro.jp/station/yurakucho/index.html", "baby": "", "price": "459円/人", "cover": "", "source": "2026-12-23 確認", "gmap": "https://maps.google.com/?cid=13296832988163998058", "match": "手入力", "km": 0.77}], "segments": [{"name": "プランAの道（日本橋→京橋→八重洲→丸の内→大手町）", "kind": "a", "color": "#C0392B", "path": [[35.682995, 139.773178], [35.676559, 139.768524], [35.679695, 139.769165], [35.6818, 139.7685], [35.68262, 139.767], [35.683708, 139.766266], [35.6825868, 139.7644093], [35.681954, 139.76344], [35.6812, 139.7631], [35.679739, 139.764587], [35.6810403, 139.7638027], [35.6855, 139.7663]]}, {"name": "プランBの道（大手町→オアゾ→新丸ビル→仲通り→丸ビル→大手町）", "kind": "b", "color": "#14735A", "path": [[35.6855, 139.7663], [35.683708, 139.766266], [35.6827, 139.7646], [35.681954, 139.76344], [35.6812, 139.7631], [35.6810403, 139.7638027], [35.6855, 139.7663]]}], "walkLinks": [["プランAの徒歩案内（Googleマップ・地上の道で出ることがある）", "https://www.google.com/maps/dir/?api=1&origin=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85&destination=%E5%A4%A7%E6%89%8B%E7%94%BA%E9%A7%85%20%E6%9D%B1%E8%A5%BF%E7%B7%9A&travelmode=walking&waypoints=%E6%9D%B1%E4%BA%AC%E3%82%B9%E3%82%AF%E3%82%A8%E3%82%A2%E3%82%AC%E3%83%BC%E3%83%87%E3%83%B3%7C%E6%9D%B1%E4%BA%AC%E3%83%9F%E3%83%83%E3%83%89%E3%82%BF%E3%82%A6%E3%83%B3%E5%85%AB%E9%87%8D%E6%B4%B2%7C%E5%A4%A7%E4%B8%B8%E6%9D%B1%E4%BA%AC%E5%BA%97%7C%E4%B8%B8%E3%81%AE%E5%86%85%E3%82%AA%E3%82%A2%E3%82%BE%7C%E6%96%B0%E4%B8%B8%E3%81%AE%E5%86%85%E3%83%93%E3%83%AB%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%7C%E8%A1%8C%E5%B9%B8%E9%80%9A%E3%82%8A%7CKITTE%E4%B8%B8%E3%81%AE%E5%86%85%7C%E4%B8%B8%E3%81%AE%E5%86%85%E3%83%93%E3%83%AB%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0"]]}, KEY="AIzaSyCHBeJDXhveNrlTqhZ4ZKQPTIm1wfqNuxo";
+const CATS=CFG.categories, ORDER=Object.keys(CATS), F=CFG.fields||[], HOME=CFG.home, PTS=CFG.points;
+const show=Object.fromEntries(ORDER.map(c=>[c,true]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const gmaps=p=>'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;
+const gsv=p=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lon;
+function card(p,inMap){const c=CATS[p.cat]||{label:p.cat,color:'#888'};
+  let h='<div class="iw"><b>'+esc(p.name)+'</b><br><span class="tag" style="background:'+c.color+'">'+esc(c.label)+'</span>';
+  F.forEach(([k,l])=>{if(p[k])h+='<div class="row"><span class="lab">'+esc(l)+'：</span>'+esc(p[k])+'</div>';});
+  if(p.note)h+='<div class="row">'+esc(p.note)+'</div>';
+  h+='<div class="row lab">'+esc(p.addr||'')+(p.km!=null?'　'+esc(HOME.name)+'から直線'+p.km+'km':'')+'</div><div class="links">';
+  if(p.url)h+='<a href="'+esc(p.url)+'" target="_blank" rel="noopener">詳細ページ</a>';
+  h+='<a href="'+gmaps(p)+'" target="_blank" rel="noopener">Googleマップで開く</a>';
+  h+=inMap?'<button class="sv" data-sv="'+p._i+'">ストリートビュー</button>':'<a href="'+gsv(p)+'" target="_blank" rel="noopener">ストリートビュー</a>';
+  return h+'</div></div>';}
+// ---- サイドバー ----
+const list=document.getElementById('list'), q=document.getElementById('q');
+PTS.forEach((p,i)=>p._i=i);
+const sorted=PTS.slice().sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||(a.km??0)-(b.km??0));
+let api=null, cur=null;
+function renderList(){list.innerHTML='';const s=q.value.trim();
+  sorted.forEach(p=>{if(!show[p.cat])return;const txt=[p.name,p.note,...F.map(([k])=>p[k])].join(' ');if(s&&!txt.includes(s))return;
+    const d=document.createElement('div');d.className='item'+(cur===p._i?' on':'');d.id='it'+p._i;
+    d.innerHTML='<span class="km">'+(p.km!=null?p.km+'km':'')+'</span><span class="sw" style="background:'+(CATS[p.cat]||{}).color+'"></span> <b>'+esc(p.name)+'</b><div class="meta">'+F.slice(0,2).map(([k])=>esc(p[k]||'')).filter(Boolean).join('｜')+'</div>';
+    d.onclick=()=>{select(p._i,true);};list.appendChild(d);});}
+function select(i,fromList){cur=i;document.querySelectorAll('.item.on').forEach(e=>e.classList.remove('on'));
+  const it=document.getElementById('it'+i);if(it){it.classList.add('on');if(!fromList)it.scrollIntoView({block:'nearest',behavior:'smooth'});}
+  api&&api.open(i,fromList);}
+const cw=document.getElementById('cats');
+ORDER.forEach(c=>{const n=PTS.filter(p=>p.cat===c).length;if(!n)return;const l=document.createElement('label');
+  l.innerHTML='<input type="checkbox" checked><span class="sw" style="background:'+CATS[c].color+'"></span>'+esc(CATS[c].label)+'（'+n+'）';
+  l.querySelector('input').onchange=e=>{show[c]=e.target.checked;renderList();api&&api.filter();};cw.appendChild(l);});
+q.oninput=renderList;renderList();
+// ---- Google Maps ----
+function initGoogle(){const g=google.maps;
+  const map=new g.Map(document.getElementById('map'),{center:{lat:HOME.lat,lng:HOME.lon},zoom:11,mapTypeControl:true,
+    mapTypeControlOptions:{mapTypeIds:['roadmap','satellite','hybrid','terrain']},streetViewControl:true,fullscreenControl:true,gestureHandling:'greedy'});
+  const iw=new g.InfoWindow(), b=new g.LatLngBounds(), sv=map.getStreetView(), svs=new g.StreetViewService();
+  new g.Marker({map,position:{lat:HOME.lat,lng:HOME.lon},title:HOME.name,zIndex:999,
+    icon:{path:'M0,-10 L2.9,-3.1 L10,-3.1 L4.3,1.3 L6.5,8.4 L0,4.2 L-6.5,8.4 L-4.3,1.3 L-10,-3.1 L-2.9,-3.1 Z',fillColor:'#111',fillOpacity:1,strokeColor:'#fff',strokeWeight:1.5,scale:1.3}});
+  (CFG.rings_km||[]).forEach(km=>new g.Circle({map,center:{lat:HOME.lat,lng:HOME.lon},radius:km*1000,strokeColor:'#666',strokeOpacity:.5,strokeWeight:1,fillOpacity:0,clickable:false}));
+  b.extend({lat:HOME.lat,lng:HOME.lon});
+  const mk=PTS.map(p=>{const m=new g.Marker({map,position:{lat:p.lat,lng:p.lon},title:p.name,
+      icon:{path:g.SymbolPath.CIRCLE,scale:8,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});
+    m.addListener('click',()=>select(p._i,false));b.extend(m.getPosition());return m;});
+  map.fitBounds(b,40);
+  g.event.addListener(iw,'domready',()=>{const bt=document.querySelector('button.sv');if(!bt)return;bt.onclick=()=>{const p=PTS[+bt.dataset.sv];
+    svs.getPanorama({location:{lat:p.lat,lng:p.lon},radius:200},(d,st)=>{if(st==='OK'){sv.setPosition(d.location.latLng);sv.setPov({heading:0,pitch:0});sv.setVisible(true);}else alert_('この地点の近く200m以内にストリートビューがありません');});};});
+  api={open(i,pan){const p=PTS[i];iw.setContent(card(p,true));iw.open({map,anchor:mk[i]});if(pan){map.panTo(mk[i].getPosition());if(map.getZoom()<14)map.setZoom(15);}},
+       filter(){mk.forEach((m,i)=>m.setVisible(!!show[PTS[i].cat]));}};
+  document.getElementById('engine').textContent='地図：Google Maps（左上で地図/航空写真を切替、人型アイコンや「ストリートビュー」でストリートビュー）';}
+function alert_(m){document.getElementById('engine').textContent=m;}
+// ---- Leaflet + 国土地理院タイル（フォールバック） ----
+function initLeaflet(reason){document.getElementById('map').innerHTML='';
+  const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
+  const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=()=>{
+    const L=window.L, map=L.map('map');
+    const std=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/std/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>'}).addTo(map);
+    const pale=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'国土地理院'});
+    const photo=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg',{maxZoom:18,attribution:'国土地理院'});
+    L.control.layers({'標準地図':std,'淡色地図':pale,'航空写真':photo}).addTo(map);
+    L.marker([HOME.lat,HOME.lon],{title:HOME.name,icon:L.divIcon({html:'★',className:'',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);
+    (CFG.rings_km||[]).forEach(km=>L.circle([HOME.lat,HOME.lon],{radius:km*1000,color:'#666',weight:1,fill:false,dashArray:'4 4',interactive:false}).addTo(map));
+    const mk=PTS.map(p=>L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1})
+      .bindPopup(card(p,false),{maxWidth:320}).on('click',()=>select(p._i,false)).addTo(map));
+    map.fitBounds(L.latLngBounds([[HOME.lat,HOME.lon],...PTS.map(p=>[p.lat,p.lon])]),{padding:[30,30]});
+    api={open(i,pan){mk[i].openPopup();if(pan)map.setView(mk[i].getLatLng(),Math.max(map.getZoom(),15));},
+         filter(){mk.forEach((m,i)=>show[PTS[i].cat]?m.addTo(map):m.remove());}};
+    document.getElementById('engine').textContent='地図：国土地理院タイル＋Leaflet'+(reason?'（'+reason+'）':'')+'。右上で標準/航空写真を切替。ストリートビューはポップアップのリンクからGoogleマップで開く。';};
+  document.head.appendChild(s);}
+window.gm_authFailure=()=>initLeaflet('Google Maps のAPIキー認証に失敗したため切替');
+if(KEY){window.initGoogle=initGoogle;const s=document.createElement('script');
+  s.src='https://maps.googleapis.com/maps/api/js?key='+encodeURIComponent(KEY)+'&callback=initGoogle&loading=async&v=weekly&language=ja&region=JP';
+  s.async=true;s.onerror=()=>initLeaflet('Google Maps を読み込めなかったため切替');document.head.appendChild(s);}
+else initLeaflet('APIキー未設定');
+</script></body></html>

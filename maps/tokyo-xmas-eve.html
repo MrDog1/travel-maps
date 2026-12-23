@@ -84,7 +84,8 @@ function initGoogle(){const g=google.maps;
   (CFG.rings_km||[]).forEach(km=>new g.Circle({map,center:{lat:HOME.lat,lng:HOME.lon},radius:km*1000,strokeColor:'#666',strokeOpacity:.5,strokeWeight:1,fillOpacity:0,clickable:false}));
   b.extend({lat:HOME.lat,lng:HOME.lon});
   const mk=PTS.map(p=>{const m=new g.Marker({map,position:{lat:p.lat,lng:p.lon},title:p.name,
-      icon:{path:g.SymbolPath.CIRCLE,scale:8,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1,strokeColor:'#fff',strokeWeight:2}});
+      icon:{path:g.SymbolPath.CIRCLE,scale:p.label?11:8,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1,strokeColor:'#fff',strokeWeight:2},
+      label:p.label?{text:String(p.label),color:'#fff',fontSize:'11px',fontWeight:'bold'}:null});
     m.addListener('click',()=>select(p._i,false));b.extend(m.getPosition());return m;});
   map.fitBounds(b,40);
   g.event.addListener(iw,'domready',()=>{const bt=document.querySelector('button.sv');if(!bt)return;bt.onclick=()=>{const p=PTS[+bt.dataset.sv];
@@ -104,7 +105,9 @@ function initLeaflet(reason){document.getElementById('map').innerHTML='';
     L.control.layers({'標準地図':std,'淡色地図':pale,'航空写真':photo}).addTo(map);
     L.marker([HOME.lat,HOME.lon],{title:HOME.name,icon:L.divIcon({html:'★',className:'',iconSize:[20,20],iconAnchor:[10,10]})}).addTo(map);
     (CFG.rings_km||[]).forEach(km=>L.circle([HOME.lat,HOME.lon],{radius:km*1000,color:'#666',weight:1,fill:false,dashArray:'4 4',interactive:false}).addTo(map));
-    const mk=PTS.map(p=>L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1})
+    const mk=PTS.map(p=>(p.label?L.marker([p.lat,p.lon],{title:p.name,icon:L.divIcon({className:'',iconSize:[24,24],iconAnchor:[12,12],
+        html:'<div style="width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:'+((CATS[p.cat]||{}).color||'#888')+';color:#fff;font:bold 11px/18px system-ui;text-align:center;box-shadow:0 0 2px #0008">'+esc(String(p.label))+'</div>'})})
+      :L.circleMarker([p.lat,p.lon],{radius:8,color:'#fff',weight:2,fillColor:(CATS[p.cat]||{}).color||'#888',fillOpacity:1}))
       .bindPopup(card(p,false),{maxWidth:320}).on('click',()=>select(p._i,false)).addTo(map));
     map.fitBounds(L.latLngBounds([[HOME.lat,HOME.lon],...PTS.map(p=>[p.lat,p.lon])]),{padding:[30,30]});
     api={open(i,pan){mk[i].openPopup();if(pan)map.setView(mk[i].getLatLng(),Math.max(map.getZoom(),15));},

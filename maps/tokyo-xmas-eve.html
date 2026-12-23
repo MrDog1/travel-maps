@@ -59,7 +59,8 @@ function card(p,inMap){const c=CATS[p.cat]||{label:p.cat,color:'#888'};
 // ---- サイドバー ----
 const list=document.getElementById('list'), q=document.getElementById('q');
 PTS.forEach((p,i)=>p._i=i);
-const sorted=PTS.slice().sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||(a.km??0)-(b.km??0));
+const num=p=>{const n=parseFloat(p.label);return isNaN(n)?Infinity:n;};
+const sorted=PTS.slice().sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat)||(num(a)-num(b))||(a.km??0)-(b.km??0));
 let api=null, cur=null;
 function renderList(){list.innerHTML='';const s=q.value.trim();
   sorted.forEach(p=>{if(!show[p.cat])return;const txt=[p.name,p.note,...F.map(([k])=>p[k])].join(' ');if(s&&!txt.includes(s))return;
